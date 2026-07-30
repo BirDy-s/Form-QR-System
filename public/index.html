@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --card-bg: rgba(255, 255, 255, 0.98);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 36px 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: block;
+    }
+
+    button.btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    button.btn-submit:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    /* DESAIN E-TICKET */
+    #result {
+      display: none;
+      text-align: center;
+    }
+
+    .badge-success {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .ticket {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-top: 16px;
+      position: relative;
+    }
+
+    .qr-container {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 15px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .qr-container img {
+      width: 180px;
+      height: 180px;
+      display: block;
+    }
+
+    .id-code {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .ticket-details {
+      border-top: 2px dashed #e2e8f0;
+      padding-top: 16px;
+      text-align: left;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .row span:last-child {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .instruction {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+      
+      <!-- FORM INPUT -->
+      <div id="formContainer">
+        <div class="header">
+          <h1>Registration Form</h1>
+          <p>Please fill the form</p>
+        </div>
+
+        <form id="regForm">
+          <div class="form-group">
+            <label>Nama Perwakilan</label>
+            <input type="text" id="name" required autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label>Jumlah Orang</label>
+            <input type="number" id="total_access" min="1" value="1" required>
+            <span class="note">*Masukkan total keseluruhan orang yang hadir (termasuk Anda).</span>
+          </div>
+
+          <button type="submit" class="btn-submit">Submit</button>
+        </form>
+      </div>
+
+      <!-- HASIL E-TICKET -->
+      <div id="result">
+        <div class="badge-success">REGISTRASI BERHASIL</div>
+        <h2>Bukti Registrasi</h2>
+        <p style="font-size: 13px; color: #64748b; margin-top: 4px;">Harap simpan bukti registrasi di bawah ini</p>
+
+        <div class="ticket">
+          <div class="qr-container">
+            <img id="qr_image" src="" alt="QR Code">
+          </div>
+          
+          <div class="id-code" id="res_code">A001</div>
+
+          <div class="ticket-details">
+            <div class="row">
+              <span>Nama Perwakilan</span>
+              <span id="res_name">-</span>
+            </div>
+            <div class="row">
+              <span>Jumlah Orang</span>
+              <span id="res_total" style="color: #4f46e5; font-weight: 800;">-</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="instruction">
+          Harap tunjukkan QR Code ini kepada petugas di meja pendaftaran ulang. Sistem petugas akan otomatis memindai dan memverifikasi data kehadiran Anda.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const payload = {
+        name: document.getElementById('name').value,
+        total_access: document.getElementById('total_access').value
+      };
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          document.getElementById('formContainer').style.display = 'none';
+          document.getElementById('result').style.display = 'block';
+          
+          document.getElementById('qr_image').src = json.data.qr_image;
+          document.getElementById('res_code').innerText = json.data.barcode_id;
+          document.getElementById('res_name').innerText = json.data.name;
+          document.getElementById('res_total').innerText = json.data.total_access + ' Orang';
+        } else {
+          alert(json.error || 'Terjadi kesalahan pada sistem.');
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server. Periksa koneksi Anda.');
+      }
+    });
+  </script>
+</body>
+</html>

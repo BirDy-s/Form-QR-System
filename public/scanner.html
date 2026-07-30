@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Scanner - Event Verifier</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #1e293b 0%, #312e81 50%, #1e1b4b 100%);
+      --card-bg: rgba(255, 255, 255, 0.98);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 60px 16px;
+      color: var(--text-main);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #ffffff;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* KARTU SCANNER & CONTROL UTAMA */
+    .scanner-card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      margin-bottom: 24px;
+    }
+
+    .scanner-viewport {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid #e2e8f0;
+    }
+
+    /* PERBAIKAN STYLING HTML5-QRCODE SUPAYA APIK & TIDAK BERANTAKAN */
+    #reader {
+      border: none !important;
+      width: 100% !important;
+    }
+
+    #reader__status_span, #reader__header_message {
+      display: none !important;
+    }
+
+    /* AREA KONTROL DI BAWAH KAMERA */
+    #reader__dashboard {
+      background: #f8fafc !important;
+      padding: 20px 16px !important;
+      border-top: 1px solid #e2e8f0 !important;
+    }
+
+    /* Bagian 1: Pilihan Kamera & Tombol Start/Stop */
+    #reader__dashboard_section_csr {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 14px !important;
+      padding-bottom: 16px !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      margin-bottom: 16px !important;
+    }
+
+    #reader__dashboard_section_csr select {
+      width: 100% !important;
+      max-width: 320px !important;
+      padding: 11px 14px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: #1e293b !important;
+      background: #ffffff !important;
+      border: 2px solid #cbd5e1 !important;
+      border-radius: 12px !important;
+      outline: none !important;
+      cursor: pointer !important;
+    }
+
+    #reader__dashboard_section_csr select:focus {
+      border-color: var(--primary) !important;
+    }
+
+    #reader__dashboard_section_csr button {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border: none !important;
+      padding: 11px 26px !important;
+      border-radius: 12px !important;
+      font-weight: 700 !important;
+      font-size: 13px !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25) !important;
+      transition: all 0.2s ease !important;
+    }
+
+    #reader__dashboard_section_csr button:hover {
+      background: var(--primary-hover) !important;
+      transform: translateY(-1px) !important;
+    }
+
+    /* Bagian 2: Pindai dari File Gambar */
+    #reader__dashboard_section_fsr {
+      background: #ffffff !important;
+      border: 2px dashed #cbd5e1 !important;
+      border-radius: 14px !important;
+      padding: 16px !important;
+      text-align: center !important;
+      width: 100% !important;
+    }
+
+    #reader__dashboard_section_fsr input[type="file"] {
+      font-size: 12px !important;
+      color: var(--text-muted) !important;
+      cursor: pointer !important;
+    }
+
+    /* KARTU INPUT KODE MANUAL */
+    .manual-input-box {
+      background: #f1f5f9;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .manual-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      display: block;
+      text-align: center;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .manual-row input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      text-transform: uppercase;
+      font-family: monospace;
+    }
+
+    .manual-row input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .manual-row button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* KARTU HASIL SCAN */
+    .info-card {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.35);
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 2px solid transparent;
+      margin-bottom: 24px;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .info-card.valid {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .info-card.invalid {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 6px 12px;
+      border-radius: 30px;
+    }
+
+    .valid .badge { background: #dcfce7; color: #166534; }
+    .invalid .badge { background: #fee2e2; color: #991b1b; }
+    .status-icon { font-size: 20px; }
+
+    .data-group { margin-bottom: 14px; }
+    .data-label {
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+    }
+    .data-value { font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+    .highlight-box {
+      background: rgba(255,255,255,0.8); border-radius: 14px;
+      padding: 14px 16px; margin: 16px 0; display: flex;
+      align-items: center; justify-content: space-between;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .highlight-box .data-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+    .alert-warning {
+      display: none; font-size: 12px; font-weight: 700;
+      color: #991b1b; background: #fee2e2; padding: 10px 14px;
+      border-radius: 10px; margin-bottom: 16px; border: 1px solid #fca5a5;
+      text-align: center;
+    }
+
+    .action-group {
+      display: flex; flex-direction: column; gap: 10px; margin-top: 18px;
+    }
+
+    .btn {
+      width: 100%; padding: 14px; border-radius: 14px;
+      font-size: 14px; font-weight: 700; border: none;
+      cursor: pointer; transition: all 0.2s ease; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-next {
+      background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .btn-next:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    /* KARTU RIWAYAT VERIFIKASI */
+    .history-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .history-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+
+    .history-title span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #e0e7ff;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .history-list::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    .history-list::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .history-item:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .history-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-code {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .history-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-total {
+      font-size: 13px;
+      font-weight: 800;
+      color: #166534;
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .history-time {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .empty-history {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <div class="header">
+      <h1>Portal Verifikasi Petugas</h1>
+      <p>Pindai QR Code untuk memvalidasi akses peserta</p>
+    </div>
+
+    <!-- BOX SCANNER & KONTROL -->
+    <div class="scanner-card">
+      <div class="scanner-viewport">
+        <div id="reader"></div>
+      </div>
+
+      <!-- FLEKSIBILITAS: INPUT MANUAL JIKA BARCODE/KAMERA BERMASALAH -->
+      <div class="manual-input-box">
+        <span class="manual-title">Atau Ketik Kode Registrasi Manual</span>
+        <div class="manual-row">
+          <input type="text" id="manualCode" placeholder="Contoh: A001" autocomplete="off">
+          <button onclick="prosesManual()">Periksa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HASIL VERIFIKASI (AUTO-DIRECT) -->
+    <div id="infoCard" class="info-card">
+      
+      <div class="status-header">
+        <span id="badgeText" class="badge">MEMERIKSA...</span>
+        <span id="statusIcon" class="status-icon">❖</span>
+      </div>
+
+      <div class="data-group">
+        <div class="data-label">Kode Registrasi</div>
+        <div id="s_code" class="data-value" style="font-family: monospace; font-size: 18px;">-</div>
+      </div>
+
+      <div class="data-group">
+        <div class="data-label">Nama Perwakilan</div>
+        <div id="s_name" class="data-value">-</div>
+      </div>
+
+      <div class="highlight-box">
+        <span class="data-label" style="margin-bottom:0;">Jumlah Orang</span>
+        <span id="s_total" class="data-value">-</span>
+      </div>
+
+      <div id="timeAlert" class="alert-warning"></div>
+
+      <div class="action-group">
+        <button class="btn btn-next" onclick="resetScanner()">
+          <span>↻</span> Pindai Peserta Berikutnya
+        </button>
+      </div>
+
+    </div>
+
+    <!-- KARTU RIWAYAT VERIFIKASI -->
+    <div class="history-card">
+      <div class="history-title">
+        Riwayat Verifikasi Terakhir
+        <span>25 Terakhir</span>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-history">Memuat riwayat...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let html5QrcodeScanner = null;
+    let isScanningPaused = false;
+
+    // Fungsi inisialisasi awal
+    function initScanner() {
+      html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
+        fps: 15, 
+        qrbox: { width: 230, height: 230 },
+        aspectRatio: 1.0,
+        rememberLastUsedCamera: true
+      });
+      
+      html5QrcodeScanner.render(onScanSuccess);
+      isScanningPaused = false;
+    }
+
+    // Jalankan scanner pertama kali
+    initScanner();
+    loadHistory();
+
+    document.getElementById('manualCode').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        prosesManual();
+      }
+    });
+
+    function prosesManual() {
+      const code = document.getElementById('manualCode').value.trim().toUpperCase();
+      if (!code) {
+        alert('Harap ketik kode registrasi terlebih dahulu!');
+        return;
+      }
+      onScanSuccess(code);
+      document.getElementById('manualCode').value = '';
+    }
+
+    async function onScanSuccess(decodedText) {
+      if (isScanningPaused) return;
+
+      // Pause kamera tanpa mematikan hardware supaya tidak hitam/crash
+      try {
+        html5QrcodeScanner.pause(true);
+        isScanningPaused = true;
+      } catch (e) {
+        console.warn("Gagal pause kamera:", e);
+      }
+
+      try {
+        const res = await fetch(`/api/check/${decodedText}`);
+        const json = await res.json();
+        
+        const card = document.getElementById('infoCard');
+        const badge = document.getElementById('badgeText');
+        const icon = document.getElementById('statusIcon');
+        const timeAlert = document.getElementById('timeAlert');
+
+        card.style.display = 'block';
+
+        setTimeout(() => {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 150);
+
+        if (json.success) {
+          const data = json.data;
+          document.getElementById('s_code').innerText = data.barcode_id;
+          document.getElementById('s_name').innerText = data.name;
+          document.getElementById('s_total').innerText = data.total_access + ' Orang';
+
+          if (data.is_checked_in) {
+            card.className = 'info-card invalid';
+            badge.innerText = 'SUDAH DIVERIFIKASI';
+            icon.innerText = '⚠️';
+            timeAlert.style.display = 'block';
+            timeAlert.innerText = 'Terverifikasi pada: ' + new Date(data.checked_in_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+          } else {
+            card.className = 'info-card valid';
+            badge.innerText = 'BERHASIL MASUK';
+            icon.innerText = '✅';
+            timeAlert.style.display = 'none';
+
+            await autoCheckIn(decodedText);
+          }
+        } else {
+          card.className = 'info-card invalid';
+          badge.innerText = 'TIDAK TERDAFTAR';
+          icon.innerText = '❌';
+          document.getElementById('s_code').innerText = decodedText;
+          document.getElementById('s_name').innerText = 'Data Tidak Ditemukan';
+          document.getElementById('s_total').innerText = '-';
+          timeAlert.style.display = 'none';
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server. Periksa jaringan Anda.');
+        resetScanner();
+      }
+    }
+
+    async function autoCheckIn(barcodeId) {
+      try {
+        const res = await fetch('/api/check-in', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ barcode_id: barcodeId })
+        });
+        const json = await res.json();
+        if (json.success) {
+          loadHistory();
+        }
+      } catch (err) {
+        console.error('Gagal auto check-in:', err);
+      }
+    }
+
+    // FUNGSI RESET KAMERA YANG DIPERBAIKI (TIDAK AKAN TERTUTUP/HITAM)
+    function resetScanner() {
+      document.getElementById('infoCard').style.display = 'none';
+      
+      try {
+        if (isScanningPaused && html5QrcodeScanner) {
+          // 1. Prioritaskan Resume (Langsung hidup kembali seketika tanpa perlu loading kamera)
+          html5QrcodeScanner.resume();
+          isScanningPaused = false;
+        }
+      } catch (e) {
+        // 2. Jika Resume gagal/error karena browser mematikan stream, kita restart aman dari awal
+        try {
+          html5QrcodeScanner.clear().then(() => {
+            initScanner();
+          }).catch(() => {
+            initScanner();
+          });
+        } catch (err) {
+          initScanner();
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/history');
+        const json = await res.json();
+        const list = document.getElementById('historyList');
+
+        if (json.success && json.data.length > 0) {
+          list.innerHTML = json.data.map(item => {
+            const timeStr = new Date(item.checked_in_at).toLocaleTimeString('id-ID', {
+              hour: '2-digit',
+              minute: '2-digit'
+            }) + ' WIB';
+
+            return `
+              <div class="history-item">
+                <div class="history-left">
+                  <span class="history-code">${item.barcode_id}</span>
+                  <span class="history-name">${item.name}</span>
+                </div>
+                <div class="history-right">
+                  <span class="history-total">${item.total_access} Orang</span>
+                  <span class="history-time">${timeStr}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          list.innerHTML = `<div class="empty-history">Belum ada peserta yang verifikasi kehadiran.</div>`;
+        }
+      } catch (err) {
+        document.getElementById('historyList').innerHTML = `<div class="empty-history">Gagal memuat riwayat.</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
